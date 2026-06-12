@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- hero section with bg image -->
+<div class="w-screen h-screen flex justify-center items-center bg-cover bg-center"
+    style="background-image: url('{{ url_for('static', filename='assets/bg.jpg') }}');">
+
+    <!-- title and button -->
+    <div class="text-center px-6">
+
+        <!-- page title -->
+        <h1 class="heading-font text-black mx-auto max-w-md mb-6"
+            style="font-size: clamp(2.5rem, 6vw, 6rem); line-height: 1.1;">
+            Bill Splitter Deluxe
+        </h1>
+
+        <!-- button -->
+        <a href="/login"
+            class="inline-block bg-black text-white px-6 py-3 rounded font-semibold transition-colors duration-200 hover:bg-gray-500">
+            Get Started
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

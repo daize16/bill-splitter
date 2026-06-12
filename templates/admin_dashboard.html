@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-100 p-6 text-black">
+    <h2 class="heading-font text-3xl sm:text-4xl md:text-5xl font-bold mb-8 text-center max-w-xl mx-auto leading-tight">
+        Admin dashboard
+    </h2>
+
+    <!-- System Stats -->
+    <div class="grid grid-cols-3 gap-4 mb-6">
+
+        <a href="#users" class="block">
+            <div class="p-4 rounded-xl bg-white text-center hover:bg-gray-100 transition cursor-pointer">
+                <p>Total Users</p>
+                <h2 class="text-2xl font-bold">{{ total_users - 1 }}</h2>
+            </div>
+        </a>
+
+        <a href="#bills" class="block">
+            <div class="p-4 rounded-xl bg-white text-center hover:bg-gray-100 transition cursor-pointer">
+                <p>Total Bills</p>
+                <h2 class="text-2xl font-bold">{{ total_bills }}</h2>
+            </div>
+        </a>
+
+        <a href="#logs" class="block">
+            <div class="p-4 rounded-xl bg-white text-center hover:bg-gray-100 transition cursor-pointer">
+                <p>Login Logs</p>
+                <h2 class="text-2xl font-bold">{{ total_logs }}</h2>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- Users Section -->
+    <section id="users" class="mb-12">
+        <h2 class="text-xl font-semibold mb-4">Users</h2>
+
+        {% if users|length == 0 %}
+        <div class="bg-white/70 rounded-lg p-6 text-center">
+            <p class="text-lg font-semibold mb-2">No users found</p>
+        </div>
+        {% else %}
+        <!-- Table for larger screens -->
+        <div class="hidden sm:block overflow-x-auto bg-white/70 rounded-lg p-4">
+            <table class="w-full text-left min-w-[600px]">
+                <thead class="border-b">
+                    <tr>
+                        <th class="p-2">ID</th>
+                        <th class="p-2">Name</th>
+                        <th class="p-2">Email</th>
+                        <th class="p-2">Joined</th>
+                        <th class="p-2">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="border-b hover:bg-gray-100">
+                        <td class="p-2 whitespace-nowrap">{{ user.id }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ user.name }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ user.email }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ user.created_at.strftime('%d %b %Y') }}</td>
+                        <td class="p-2 flex gap-2">
+                            {% if not user.is_admin %}
+                            <form action="{{ url_for('routes.delete_user', user_id=user.id) }}" method="POST">
+                                <button class="bg-red-600 text-white px-3 py-1 rounded text-xs">Delete</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cards for small screens -->
+        <div class="sm:hidden flex flex-col gap-3">
+            {% for user in users %}
+            <div class="bg-white/70 p-4 rounded-lg shadow-sm">
+                <p><span class="font-semibold">ID:</span> {{ user.id }}</p>
+                <p><span class="font-semibold">Name:</span> {{ user.name }}</p>
+                <p><span class="font-semibold">Email:</span> {{ user.email }}</p>
+                <p><span class="font-semibold">Joined:</span> {{ user.created_at.strftime('%d %b %Y') }}</p>
+                <form action="{{ url_for('routes.delete_user', user_id=user.id) }}" method="POST" class="mt-2"
+                    onsubmit="return confirm('Delete this user?');">
+                    <button class="bg-red-600 text-white px-3 py-1 rounded text-xs w-full">Delete</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Bills Section -->
+    <section id="bills" class="mb-12">
+        <h2 class="text-xl font-semibold mb-4">Bills</h2>
+
+        {% if bills|length == 0 %}
+        <div class="bg-white/70 rounded-lg p-6 text-center">
+            <p class="text-lg font-semibold mb-2">No bills found</p>
+        </div>
+        {% else %}
+        <!-- Table for larger screens -->
+        <div class="hidden sm:block overflow-x-auto bg-white/70 rounded-lg p-4">
+            <table class="w-full text-left min-w-[700px]">
+                <thead class="border-b">
+                    <tr>
+                        <th class="p-2">Title</th>
+                        <th class="p-2">Created by</th>
+                        <th class="p-2">Created</th>
+                        <th class="p-2">Amount</th>
+                        <th class="p-2">Status</th>
+                        <th class="p-2">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in bills %}
+                    <tr class="border-t border-gray-300 hover:bg-gray-100">
+                        <td class="p-2 whitespace-nowrap">{{ bill.title }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ bill.creator.name }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ bill.created_at.strftime('%d %b') }}</td>
+                        <td class="p-2 whitespace-nowrap">£{{ bill.amount }}</td>
+                        <td class="p-2 whitespace-nowrap">
+                            {% if bill.status.value == "pending" %}
+                            <span
+                                class="bg-yellow-400 text-black px-3 py-1 rounded-full text-xs font-semibold">Pending</span>
+                            {% elif bill.status.value == "paid" %}
+                            <span
+                                class="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-semibold">Paid</span>
+                            {% elif bill.status.value == "archived" %}
+                            <span
+                                class="bg-gray-600 text-white px-3 py-1 rounded-full text-xs font-semibold">Archived</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-2 flex gap-2 flex-wrap">
+                            <a href="{{ url_for('routes.view_bill', bill_id=bill.id) }}"
+                                class="bg-black text-white px-3 py-1 rounded text-xs">View</a>
+                            <form action="{{ url_for('routes.archive_bill', bill_id=bill.id) }}" method="POST">
+                                <button class="bg-gray-700 text-white px-3 py-1 rounded text-xs">Archive</button>
+                            </form>
+                            <form action="{{ url_for('routes.delete_bill', bill_id=bill.id) }}" method="POST"
+                                onsubmit="return confirm('Delete this bill?');">
+                                <button class="bg-red-600 text-white px-3 py-1 rounded text-xs">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cards for small screens -->
+        <div class="sm:hidden flex flex-col gap-3">
+            {% for bill in bills %}
+            <div class="bg-white/70 p-4 rounded-lg shadow-sm flex flex-col gap-1">
+                <p><span class="font-semibold">Title:</span> {{ bill.title }}</p>
+                <p><span class="font-semibold">Owner:</span> {{ bill.creator.name }}</p>
+                <p><span class="font-semibold">Created:</span> {{ bill.created_at.strftime('%d %b') }}</p>
+                <p><span class="font-semibold">Amount:</span> £{{ bill.amount }}</p>
+                <p>
+                    <span class="font-semibold">Status:</span>
+                    {% if bill.status.value == "pending" %}
+                    <span class="bg-yellow-400 text-black px-2 py-0.5 rounded-full text-xs font-semibold">Pending</span>
+                    {% elif bill.status.value == "paid" %}
+                    <span class="bg-green-600 text-white px-2 py-0.5 rounded-full text-xs font-semibold">Paid</span>
+                    {% elif bill.status.value == "archived" %}
+                    <span class="bg-gray-600 text-white px-2 py-0.5 rounded-full text-xs font-semibold">Archived</span>
+                    {% endif %}
+                </p>
+                <div class="flex flex-col gap-2 mt-2">
+                    <a href="{{ url_for('routes.view_bill', bill_id=bill.id) }}"
+                        class="bg-black text-white px-3 py-1 rounded text-xs text-center">View</a>
+                    <form action="{{ url_for('routes.archive_bill', bill_id=bill.id) }}" method="POST">
+                        <button class="bg-gray-700 text-white px-3 py-1 rounded text-xs w-full">Archive</button>
+                    </form>
+                    <form action="{{ url_for('routes.delete_bill', bill_id=bill.id) }}" method="POST"
+                        onsubmit="return confirm('Delete this bill?');">
+                        <button class="bg-red-600 text-white px-3 py-1 rounded text-xs w-full">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Login Logs Section -->
+    <section id="logs" class="mb-12">
+        <h2 class="text-xl font-semibold mb-4">Login Attempts</h2>
+
+        {% if logs|length == 0 %}
+        <div class="bg-white/70 rounded-lg p-6 text-center">
+            <p class="text-lg font-semibold mb-2">No login logs found</p>
+        </div>
+        {% else %}
+        <!-- Table for larger screens -->
+        <div class="hidden sm:block overflow-x-auto bg-white/70 rounded-lg p-4">
+            <table class="w-full text-left min-w-[600px]">
+                <thead class="border-b">
+                    <tr>
+                        <th class="p-2">User</th>
+                        <th class="p-2">IP Address</th>
+                        <th class="p-2">Success</th>
+                        <th class="p-2">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr class="border-t border-gray-300 hover:bg-gray-100">
+                        <td class="p-2 whitespace-nowrap">{{ log.user.name }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ log.ip_address }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ "Yes" if log.success else "No" }}</td>
+                        <td class="p-2 whitespace-nowrap">{{ log.timestamp.strftime('%d %b %Y %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cards for small screens -->
+        <div class="sm:hidden flex flex-col gap-3">
+            {% for log in logs %}
+            <div class="bg-white/70 p-4 rounded-lg shadow-sm">
+                <p><span class="font-semibold">User:</span> {{ log.user.name }}</p>
+                <p><span class="font-semibold">IP:</span> {{ log.ip_address }}</p>
+                <p><span class="font-semibold">Success:</span> {{ "Yes" if log.success else "No" }}</p>
+                <p><span class="font-semibold">Time:</span> {{ log.timestamp.strftime('%d %b %Y %H:%M') }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

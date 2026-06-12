@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Bill Splitter Deluxe{% endblock %}</title>
+
+    <!-- favicon -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/icon.png') }}">
+
+    <!-- Tailwind css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- custom css -->
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: "Montserrat", sans-serif;
+            background-color: #ffffff;
+            /* white page background */
+            color: #111827;
+            /* default dark text */
+        }
+
+        @font-face {
+            font-family: "Rock Salt";
+            src: url("/static/assets/RockSalt-Regular.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        .heading-font {
+            font-family: "Rock Salt", cursive;
+        }
+
+        /* spacing for nav links */
+        .nav-links a {
+            margin-right: 1.5rem;
+            /* ~24px spacing between links */
+            color: white;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:last-child {
+            margin-right: 0;
+            /* no extra space after last link */
+        }
+
+        .nav-links a:hover {
+            color: #9ca3af;
+            /* gray on hover */
+        }
+
+        /* Mobile links vertical spacing */
+        #mobile-menu a {
+            margin-bottom: 0.5rem;
+            /* ~8px spacing vertically */
+        }
+
+        #mobile-menu a:last-child {
+            margin-bottom: 0;
+        }
+
+        #mobile-menu a:hover {
+            color: #9ca3af;
+            /* gray on hover */
+        }
+
+        #modal {
+            background-color: rgba(0, 0, 0, 0.7);
+            /* light gray with opacity */
+        }
+    </style>
+</head>
+
+<body class="bg-white text-black">
+
+    <!-- navigation bar -->
+    <nav class="bg-black text-white border-b border-gray-700 px-4 sm:px-6 py-4 flex items-center justify-between">
+        <a href="/" class="heading-font text-xl hover:text-gray-400">Bill Splitter</a>
+
+        <!-- nav bar toggled to hamburger (mobile) -->
+        <button id="mobile-menu-button" class="sm:hidden text-white focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                </path>
+            </svg>
+        </button>
+
+        <!-- desktop -->
+        <div id="nav-links" class="hidden sm:flex nav-links">
+            {% if session.get('user_id') %}
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+            {% else %}
+            <a href="/login">Sign In</a>
+            <a href="/register">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- menu for mobile devices -->
+    <div id="mobile-menu" class="sm:hidden hidden bg-black px-4 py-2 flex flex-col gap-2">
+        {% if session.get('user_id') %}
+        <a href="/dashboard" class="text-white hover:text-gray-400">Dashboard</a>
+        <a href="/logout" class="text-white hover:text-gray-400">Logout</a>
+        {% else %}
+        <a href="/login" class="text-white hover:text-gray-400">Sign In</a>
+        <a href="/register" class="text-white hover:text-gray-400">Register</a>
+        {% endif %}
+    </div>
+
+    <script>
+        // mobile menu toggle
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+    </script>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="max-w-xl mx-auto mt-4">
+        {% for category, message in messages %}
+        <div class="p-3 mb-3 rounded text-sm
+            {% if category == 'danger' %}bg-red-100 text-red-700
+            {% elif category == 'success' %}bg-green-100 text-green-700
+            {% else %}bg-blue-100 text-blue-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- page content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>
+
+</html>

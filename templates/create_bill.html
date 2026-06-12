@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<form method="POST" action="{{ url_for('routes.create_bill') }}" enctype="multipart/form-data" class="space-y-4">
+    <div>
+        <label class="block font-semibold mb-1">Title</label>
+        <input type="text" name="title" required class="w-full border rounded p-2">
+    </div>
+
+    <div>
+        <label class="block font-semibold mb-1">Amount</label>
+        <input type="number" name="amount" step="0.01" required class="w-full border rounded p-2">
+    </div>
+
+    <div>
+        <label class="block font-semibold mb-1">Split</label>
+        <div class="flex gap-4">
+            <label><input type="radio" name="split_type" value="equal" checked> Equally</label>
+            <label><input type="radio" name="split_type" value="custom"> Custom</label>
+        </div>
+    </div>
+
+    <div>
+        <label class="block font-semibold mb-1">Participants</label>
+        <div class="flex gap-2 flex-wrap">
+            {% for user in users %}
+            <label><input type="checkbox" name="users" value="{{ user.id }}"> {{ user.name }}</label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div>
+        <label class="block font-semibold mb-1">Receipt</label>
+        <input type="file" name="receipt" accept="image/*">
+    </div>
+
+    <button type="submit" class="bg-orange-500 text-white w-full py-2 rounded font-semibold">Save</button>
+</form>

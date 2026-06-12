@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 text-gray-800">
+
+    <h2
+        class="heading-font text-3xl sm:text-4xl md:text-5xl font-bold mb-6 text-center max-w-md sm:max-w-lg md:max-w-xl mx-auto leading-tight">
+        Sign In
+    </h2>
+
+    <form action="/login" method="POST" class="w-full max-w-xs sm:max-w-md md:max-w-lg">
+
+        <div class="mb-4">
+            <label for="email" class="block text-sm font-medium mb-1">Email</label>
+            <input type="email" name="email" id="email" required
+                class="block w-full px-4 py-2 border rounded-lg focus:ring-gray-400 focus:border-gray-400 border-gray-400 bg-transparent text-sm sm:text-base">
+        </div>
+
+        <div class="mb-4">
+            <label for="password" class="block text-sm font-medium mb-1">Password</label>
+            <input type="password" name="password" id="password" required
+                class="block w-full px-4 py-2 border rounded-lg focus:ring-gray-400 focus:border-gray-400 border-gray-400 bg-transparent text-sm sm:text-base">
+        </div>
+
+        <!-- forgot pw -> modal opened -->
+        <div class="text-right mb-6 text-sm sm:text-base">
+            <button type="button" id="open-modal" class="text-gray-500 hover:text-gray-400 transition-colors">
+                Forgot Password?
+            </button>
+        </div>
+
+        <button type="submit"
+            class="w-full bg-black text-white py-2 sm:py-3 rounded-lg hover:bg-gray-400 transition-colors font-semibold text-sm sm:text-base">
+            Sign In
+        </button>
+    </form>
+
+    <!-- reroute to registration page -->
+    <p class="text-sm sm:text-base mt-4 text-center">
+        Don't have an account?
+        <a href="/register" class="text-gray-500 hover:text-gray-400 transition-colors">Register</a>
+    </p>
+
+    <!-- modal for password reset -->
+    <div id="modal" class="hidden fixed inset-0 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-md relative">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Recover Account</h3>
+
+            <form action="/recover" method="POST" class="space-y-4">
+                <div>
+                    <label for="recover-email" class="block text-sm font-medium">Enter your email</label>
+                    <input type="email" name="email" id="recover-email" required
+                        class="mt-1 block w-full px-4 py-2 border rounded-lg focus:ring-green-500 focus:border-green-500 border-gray-400 bg-white text-sm sm:text-base mb-6">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" id="cancel-btn"
+                        class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100 text-sm sm:text-base">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-lg bg-black text-white hover:bg-grey-700 text-sm sm:text-base">
+                        Send Email
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Simple JS for modal -->
+<script>
+    const modal = document.getElementById('modal');
+    const openBtn = document.getElementById('open-modal');
+    const closeBtn = document.getElementById('close-modal');
+    const cancelBtn = document.getElementById('cancel-modal');
+
+    openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+    closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+    cancelBtn.addEventListener('click', () => modal.classList.add('hidden'));
+
+    // Close modal on outside click
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.add('hidden');
+        }
+    });
+</script>
+{% endblock %}

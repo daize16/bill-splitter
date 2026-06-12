@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100 p-6 text-black">
+
+    <!-- Header -->
+    <h2 class="heading-font text-3xl sm:text-4xl md:text-5xl font-bold mb-6 text-center max-w-2xl mx-auto">
+        {{ name }}'s Dashboard
+    </h2>
+
+    <!-- You Owe / You Are Owed Summary -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        {% for filter in ['owe','owed'] %}
+        <form action="{{ url_for('routes.dashboard') }}" method="GET">
+            <input type="hidden" name="filter" value="{{ filter }}">
+            <button type="submit" class="p-4 rounded-xl w-full font-semibold shadow
+                {% if filter_type == filter %}bg-black text-white{% else %}bg-white text-black{% endif %}">
+                {% if filter == 'owe' %}
+                <p>You Owe</p>
+                <h2 class="text-2xl font-bold">£{{ total_owe }}</h2>
+                {% else %}
+                <p>You Are Owed</p>
+                <h2 class="text-2xl font-bold">£{{ total_owed }}</h2>
+                {% endif %}
+            </button>
+        </form>
+        {% endfor %}
+    </div>
+
+    <!-- Bills List -->
+    <div class="mt-6">
+
+        <!-- Bills You Owe -->
+        {% if filter_type == 'owe' and you_owe_bills %}
+        <h3 class="text-xl font-semibold mb-3">Bills You Owe</h3>
+        {% for bill in you_owe_bills %}
+        <a href="{{ url_for('routes.view_bill', bill_id=bill.id) }}" class="block">
+            <div
+                class="flex justify-between items-center bg-white rounded-xl p-4 shadow mb-3 hover:bg-gray-50 cursor-pointer">
+                <div>
+                    <p class="font-semibold">{{ bill.title }}</p>
+                    <p class="text-sm text-gray-500">Created {{ bill.created_at.strftime('%d %b') }}</p>
+                    <p class="text-sm text-gray-600">You owe: £{{ bill.user_owed }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs px-3 py-1 rounded-full
+                        {% if bill.user_status.value == 'paid' %}
+                            bg-green-600 text-white
+                        {% else %}
+                            bg-yellow-400 text-black
+                        {% endif %}">
+                        {{ bill.user_status.value | capitalize }}
+                    </span>
+                    {% if bill.created_by == session['user_id'] %}
+                    <button class="editBill bg-blue-500 text-white px-2 py-1 rounded" data-id="{{ bill.id }}"
+                        data-title="{{ bill.title }}" data-amount="{{ bill.amount }}">
+                        Edit
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Bills You Are Owed -->
+        {% if filter_type == 'owed' and you_are_owed_bills %}
+        <h3 class="text-xl font-semibold mb-3">Bills You Are Owed</h3>
+        {% for bill in you_are_owed_bills %}
+        <a href="{{ url_for('routes.view_bill', bill_id=bill.id) }}" class="block">
+            <div
+                class="flex justify-between items-center bg-white rounded-xl p-4 shadow mb-3 hover:bg-gray-50 cursor-pointer">
+                <div>
+                    <p class="font-semibold">{{ bill.title }}</p>
+                    <p class="text-sm text-gray-500">Created {{ bill.created_at.strftime('%d %b') }}</p>
+                    <p class="text-sm text-gray-600">Owed to you: £{{ bill.owed_to_me }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs px-3 py-1 rounded-full
+                            {% if bill.user_status.value == 'paid' %}
+                                bg-green-600 text-white
+                            {% else %}
+                                bg-yellow-400 text-black
+                            {% endif %}">
+                        {{ bill.user_status.value | capitalize }}
+                    </span>
+                    {% if bill.created_by == session['user_id'] %}
+                    <button class="editBill bg-blue-500 text-white px-2 py-1 rounded" data-id="{{ bill.id }}"
+                        data-title="{{ bill.title }}" data-amount="{{ bill.amount }}">
+                        Edit
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </a>
+
+        <h2 class="text-2xl font-bold mb-3">All bills</h2>
+
+        <!-- Status Filter -->
+        <div class="flex gap-3 mb-4">
+            {% for status in ['all','pending','paid','archived'] %}
+            <form method="GET" class="inline">
+                <input type="hidden" name="status_filter" value="{{ status }}">
+                <button type="submit" class="px-3 py-1 rounded-full border
+                    {% if status_filter == status %}bg-black text-white{% else %}bg-white text-black{% endif %}">
+                    {{ status | capitalize }}
+                </button>
+            </form>
+            {% endfor %}
+        </div>
+
+
+        {% if all_bills %}
+        {% for bill in all_bills %}
+        <a href="{{ url_for('routes.view_bill', bill_id=bill.id) }}" class="block">
+            <div
+                class="flex justify-between items-center bg-white rounded-xl p-4 shadow mb-3 hover:bg-gray-50 cursor-pointer">
+
+                <div>
+                    <p class="font-semibold">{{ bill.title }}</p>
+                    <p class="text-sm text-gray-500">Created {{ bill.created_at.strftime('%d %b') }}</p>
+                    <p class="text-sm text-gray-600">You owe: £{{ bill.user_owed }} | Owed to you: £{{ bill.owed_to_me
+                        }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs px-3 py-1 rounded-full
+                            {% if bill.user_status.value == 'paid' %}
+                                bg-green-600 text-white
+                            {% elif bill.user_status.value == 'pending' %}
+                                bg-yellow-400 text-black
+                            {% else %}
+                                bg-gray-500 text-white
+                            {% endif %}">
+                        {{ bill.user_status.value | capitalize }}
+                    </span>
+                    {% if bill.created_by == session['user_id'] %}
+                    <button class="editBill bg-blue-500 text-white px-2 py-1 rounded" data-id="{{ bill.id }}"
+                        data-title="{{ bill.title }}" data-amount="{{ bill.amount }}">
+                        Edit
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+        {% else %}
+        <p class="text-gray-500">No bills found.</p>
+        {% endif %}
+
+    </div>
+
+    <!-- Add Bill Button -->
+    <button id="addBillBtn" class="fixed bottom-6 right-6 flex items-center justify-center w-20 h-20
+           bg-white rounded-full shadow-lg hover:bg-gray-200">
+        <img src="{{ url_for('static', filename='assets/add.png') }}" class="w-10">
+    </button>
+
+    <!-- Add/Edit Bill Modal -->
+    <div id="modal" class="hidden fixed inset-0 flex items-center justify-center z-50 bg-black/50">
+        <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-md relative">
+            <button class="modalCloseBtn absolute top-3 right-3 text-xl text-black">&times;</button>
+
+            <h3 id="modalTitle" class="text-xl font-bold mb-4 text-black">Add Bill</h3>
+
+            <form method="POST" id="billForm" enctype="multipart/form-data" class="space-y-5">
+                <input type="hidden" name="bill_id" id="billId">
+
+                <!-- Title -->
+                <div class="bg-white/70 p-4 rounded-xl">
+                    <label class="block text-sm font-semibold mb-1">Description</label>
+                    <input type="text" name="title" id="billTitle" placeholder="Dinner, groceries, etc." required
+                        class="w-full bg-transparent focus:outline-none">
+                </div>
+
+                <!-- Amount -->
+                <div class="bg-white/70 p-4 rounded-xl">
+                    <label class="block text-sm font-semibold mb-1">Amount</label>
+                    <input type="number" name="amount" id="billAmount" step="0.01" placeholder="£0.00" required
+                        class="w-full bg-transparent text-lg focus:outline-none">
+                </div>
+
+                <!-- Split -->
+                <div class="bg-white/70 p-4 rounded-xl">
+                    <p class="font-semibold mb-2">Split</p>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="split_type" value="equal" checked
+                                onchange="toggleCustomSplit(false)">
+                            <span>Equally</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="split_type" value="custom" onchange="toggleCustomSplit(true)">
+                            <span>Custom</span>
+                        </label>
+                    </div>
+
+                    <!-- Equal split participants -->
+                    <div id="equal-split-section" class="mt-4 flex flex-wrap gap-3">
+                        {% for user in users %}
+                        {% if user.id != session.get('user_id') and not user.is_admin %}
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="users" value="{{ user.id }}">
+                            <span>{{ user.name }}</span>
+                        </label>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Custom split -->
+                    <div id="custom-split-section" class="mt-4 space-y-2 hidden">
+                        {% for user in users %}
+                        {% if user.id != session.get('user_id') and not user.is_admin %}
+                        <div class="flex items-center justify-between">
+                            <span>{{ user.name }}</span>
+                            <input type="number" name="custom_{{ user.id }}" min="0" step="0.01" placeholder="£0.00"
+                                class="w-20 text-right bg-gray-100 p-1 rounded">
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Receipt -->
+                <div class="bg-white/70 p-4 rounded-xl">
+                    <label class="block font-semibold mb-2">Upload receipt</label>
+                    <input type="file" name="receipt" accept="image/*">
+                </div>
+
+                <!-- Buttons -->
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button type="submit" class="bg-gray-800 text-white py-3 rounded-full font-semibold">Save</button>
+                    <button type="button"
+                        class="bg-gray-300 py-3 rounded-full font-semibold modalCloseBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // Open add bill modal
+            $("#addBillBtn").click(function () {
+                $("#modalTitle").text("Add Bill");
+                $("#billForm").attr("action", "/create_bill");
+                $("#billId").val("");
+                $("#billTitle").val("");
+                $("#billAmount").val("");
+                $("input[name='split_type'][value='equal']").prop("checked", true);
+                toggleCustomSplit(false);
+                $("#modal").removeClass("hidden");
+            });
+
+            // Open edit bill modal
+            $(document).on("click", ".editBill", function () {
+                let id = $(this).data("id");
+                let title = $(this).data("title");
+                let amount = $(this).data("amount");
+
+                $("#modalTitle").text("Edit Bill");
+                $("#billForm").attr("action", "/edit_bill/" + id);
+                $("#billId").val(id);
+                $("#billTitle").val(title);
+                $("#billAmount").val(amount);
+
+                // Optional: load split info here if available
+
+                $("#modal").removeClass("hidden");
+            });
+
+            // Close modal
+            $(".modalCloseBtn").click(function () {
+                $("#modal").addClass("hidden");
+            });
+        });
+
+        // Toggle split type sections
+        function toggleCustomSplit(isCustom) {
+            if (isCustom) {
+                $("#custom-split-section").removeClass("hidden");
+                $("#equal-split-section").addClass("hidden");
+            } else {
+                $("#custom-split-section").addClass("hidden");
+                $("#equal-split-section").removeClass("hidden");
+            }
+        }
+    </script>
+
+    {% endblock %}
